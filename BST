@@ -1,0 +1,123 @@
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+// Структура вузла дерева
+struct Node {
+    int key;
+    Node* left;
+    Node* right;
+};
+
+// Додавання елемента
+Node* insert(Node* root, int value) {
+    if (root == nullptr)
+        return new Node{value, nullptr, nullptr};
+
+    if (value < root->key)
+        root->left = insert(root->left, value);
+    else
+        root->right = insert(root->right, value);
+
+    return root;
+}
+
+// Пошук елемента
+bool search(Node* root, int value) {
+    if (root == nullptr)
+        return false;
+
+    if (root->key == value)
+        return true;
+
+    if (value < root->key)
+        return search(root->left, value);
+
+    return search(root->right, value);
+}
+
+// Обхід дерева (InOrder)
+void inorder(Node* root) {
+    if (root == nullptr)
+        return;
+
+    inorder(root->left);
+    cout << root->key << " ";
+    inorder(root->right);
+}
+
+// Підрахунок вузлів
+int countNodes(Node* root) {
+    if (root == nullptr)
+        return 0;
+
+    return 1 + countNodes(root->left) + countNodes(root->right);
+}
+
+// Визначення висоти дерева
+int height(Node* root) {
+    if (root == nullptr)
+        return 0;
+
+    return 1 + max(height(root->left), height(root->right));
+}
+
+// Підрахунок листків
+int countLeaves(Node* root) {
+    if (root == nullptr)
+        return 0;
+
+    if (root->left == nullptr && root->right == nullptr)
+        return 1;
+
+    return countLeaves(root->left) + countLeaves(root->right);
+}
+
+// Звільнення пам'яті
+void clear(Node* root) {
+    if (root == nullptr)
+        return;
+
+    clear(root->left);
+    clear(root->right);
+    delete root;
+}
+
+int main() {
+    setlocale(LC_ALL, "ukr");
+
+    Node* root = nullptr;
+    int n, value;
+
+    cout << "Введіть кількість елементів: ";
+    cin >> n;
+
+    for (int i = 0; i < n; i++) {
+        cout << "Введіть елемент: ";
+        cin >> value;
+        root = insert(root, value);
+    }
+
+    cout << "\nОбхід дерева: ";
+    inorder(root);
+
+    cout << "\nКількість вузлів: " << countNodes(root);
+
+    cout << "\nВисота дерева: " << height(root);
+
+    cout << "\nКількість листків: " << countLeaves(root);
+
+    cout << "\n\nВведіть число для пошуку: ";
+    cin >> value;
+
+    if (search(root, value))
+        cout << "Елемент знайдено!";
+    else
+        cout << "Елемент не знайдено!";
+
+    clear(root);
+
+    cout << "\nПам'ять звільнено.";
+
+    return 0;
+}
