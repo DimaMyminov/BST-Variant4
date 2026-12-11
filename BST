@@ -2,7 +2,6 @@
 #include <algorithm>
 using namespace std;
 
-// Структура вузла дерева
 struct Node {
     int key;
     Node* left;
@@ -36,7 +35,7 @@ bool search(Node* root, int value) {
     return search(root->right, value);
 }
 
-// Обхід дерева (InOrder)
+// Обхід дерева
 void inorder(Node* root) {
     if (root == nullptr)
         return;
@@ -51,26 +50,57 @@ int countNodes(Node* root) {
     if (root == nullptr)
         return 0;
 
-    return 1 + countNodes(root->left) + countNodes(root->right);
+    return 1 + countNodes(root->left)
+             + countNodes(root->right);
 }
 
-// Визначення висоти дерева
+// Висота дерева
 int height(Node* root) {
     if (root == nullptr)
         return 0;
 
-    return 1 + max(height(root->left), height(root->right));
+    return 1 + max(height(root->left),
+                    height(root->right));
 }
 
-// Підрахунок листків
-int countLeaves(Node* root) {
+// Пошук найменшого вузла
+Node* findMin(Node* root) {
+    while (root->left != nullptr)
+        root = root->left;
+
+    return root;
+}
+
+// Видалення вузла (варіант 7)
+Node* deleteNode(Node* root, int value) {
     if (root == nullptr)
-        return 0;
+        return nullptr;
 
-    if (root->left == nullptr && root->right == nullptr)
-        return 1;
+    if (value < root->key)
+        root->left = deleteNode(root->left, value);
 
-    return countLeaves(root->left) + countLeaves(root->right);
+    else if (value > root->key)
+        root->right = deleteNode(root->right, value);
+
+    else {
+        if (root->left == nullptr) {
+            Node* temp = root->right;
+            delete root;
+            return temp;
+        }
+
+        else if (root->right == nullptr) {
+            Node* temp = root->left;
+            delete root;
+            return temp;
+        }
+
+        Node* temp = findMin(root->right);
+        root->key = temp->key;
+        root->right = deleteNode(root->right, temp->key);
+    }
+
+    return root;
 }
 
 // Звільнення пам'яті
@@ -98,14 +128,11 @@ int main() {
         root = insert(root, value);
     }
 
-    cout << "\nОбхід дерева: ";
+    cout << "\nПочаткове дерево: ";
     inorder(root);
 
     cout << "\nКількість вузлів: " << countNodes(root);
-
     cout << "\nВисота дерева: " << height(root);
-
-    cout << "\nКількість листків: " << countLeaves(root);
 
     cout << "\n\nВведіть число для пошуку: ";
     cin >> value;
@@ -114,6 +141,26 @@ int main() {
         cout << "Елемент знайдено!";
     else
         cout << "Елемент не знайдено!";
+
+    cout << "\n\nВведіть число для видалення: ";
+    cin >> value;
+
+    if (search(root, value)) {
+        root = deleteNode(root, value);
+        cout << "Елемент видалено!";
+    }
+    else {
+        cout << "Такого елемента немає!";
+    }
+
+    cout << "\nДерево після видалення: ";
+    inorder(root);
+
+    cout << "\nКількість вузлів після видалення: "
+         << countNodes(root);
+
+    cout << "\nВисота після видалення: "
+         << height(root);
 
     clear(root);
 
